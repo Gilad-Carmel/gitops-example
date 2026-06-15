@@ -1,0 +1,6 @@
+image:
+  repository: my-registry/ml-train-engine
+  tag: v2.1.0
+env:
+  DATASET_PATH: "/mnt/storage/prod-v2"
+  EPOCHS: "100"

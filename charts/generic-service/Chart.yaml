@@ -1,0 +1,5 @@
+apiVersion: v2
+name: generic-service
+description: Standard stateless backend service blueprint
+type: application
+version: 1.0.0
