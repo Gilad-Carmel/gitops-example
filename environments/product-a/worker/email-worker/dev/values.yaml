@@ -1,0 +1,30 @@
+# ==============================================================================
+# SCOPING RULE FOR WRAPPER CHARTS:
+# All values for the base chart 'generic-app' MUST be nested under the
+# 'generic-app' key. Top-level values in this file only apply to resources
+# defined directly within this subchart (e.g. cronJob.enabled).
+# ==============================================================================
+generic-app:
+  replicaCount: 1
+  image:
+    repository: registry.gitlab.com/product-a/email-worker
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+  env:
+    - name: LOG_LEVEL
+      value: debug
+    - name: QUEUE_NAME
+      value: emails-dev
+  ingress:
+    enabled: false
+  service:
+    enabled: false
+
+cronJob:
+  enabled: false # email-worker runs as a long-running deployment, not a cronjob

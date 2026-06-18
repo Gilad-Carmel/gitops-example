@@ -1,0 +1,23 @@
+# Frontend Dev Values
+generic-app:
+  replicaCount: 1
+  image:
+    repository: registry.gitlab.com/product-a/frontend
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+  env:
+    - name: LOG_LEVEL
+      value: debug
+    - name: API_URL
+      value: http://api-dev.yourcompany.com
+  ingress:
+    enabled: true
+    host: web.dev.internal
+  autoscaling:
+    enabled: false

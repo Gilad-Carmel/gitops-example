@@ -1,6 +1,0 @@
-image:
-  repository: my-registry/salesforce-adapter
-  tag: dev-latest
-replicaCount: 1
-env:
-  POLL_INTERVAL: "60s"

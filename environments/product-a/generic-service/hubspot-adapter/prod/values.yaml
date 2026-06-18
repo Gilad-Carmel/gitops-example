@@ -1,7 +1,0 @@
-image:
-  repository: my-registry/hubspot-adapter
-  tag: v1.0.0
-replicaCount: 2
-env:
-  ADAPTER_NAME: "hubspot"
-  POLL_INTERVAL: "10s"

@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: product-a-dev
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://gitlab.com/org/platform-gitops
+        revision: HEAD
+        directories:
+          - path: "environments/product-a/*/*/dev"
+  template:
+    metadata:
+      # Application name format: app-env (e.g. api-dev)
+      name: "{{path[3]}}-{{path.basename}}"
+      namespace: argocd
+    spec:
+      project: default
+      source:
+        repoURL: https://gitlab.com/org/platform-gitops
+        targetRevision: HEAD
+        path: "charts/{{path[2]}}"
+        helm:
+          valueFiles:
+            - "../../{{path}}/values.yaml"
+      destination:
+        # Dev runs on a separate cluster. Replace with the API URL of the registered dev cluster.
+        server: https://dev-api.internal:6443
+        namespace: "product-a-{{path.basename}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

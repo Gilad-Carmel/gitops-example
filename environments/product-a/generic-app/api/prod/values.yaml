@@ -1,0 +1,29 @@
+# API Prod Values
+generic-app:
+  replicaCount: 5
+  image:
+    repository: registry.gitlab.com/product-a/api
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1024Mi
+  env:
+    - name: LOG_LEVEL
+      value: warn
+    - name: DB_HOST
+      value: db.prod.internal
+  ingress:
+    enabled: true
+    host: api.product-a.com
+  autoscaling:
+    enabled: true
+    minReplicas: 5
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 80
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 3

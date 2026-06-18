@@ -1,6 +1,46 @@
-image:
-  repository: my-registry/ml-train-engine
-  tag: v2.1.0
-env:
-  DATASET_PATH: "/mnt/storage/prod-v2"
-  EPOCHS: "100"
+# ==============================================================================
+# SCOPING RULE FOR WRAPPER CHARTS:
+# All values for the base chart 'generic-app' MUST be nested under the
+# 'generic-app' key. Top-level values in this file only apply to resources
+# defined directly within this subchart (e.g. job.enabled, persistence).
+# ==============================================================================
+generic-app:
+  deployment:
+    enabled: false # Disables default deployment since this is a Job resource
+  service:
+    enabled: false
+  ingress:
+    enabled: false
+  image:
+    repository: registry.gitlab.com/product-a/train-job
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: "2"
+      memory: 8Gi
+    limits:
+      cpu: "4"
+      memory: 16Gi
+  env:
+    - name: EPOCHS
+      value: "10"
+    - name: DATA_DIR
+      value: /data
+
+job:
+  command: ["python", "train.py"]
+  args: ["--epochs", "10", "--data-dir", "/data"]
+  backoffLimit: 3
+
+nodeSelector:
+  gpu: "true"
+
+tolerations:
+  - key: "nvidia.com/gpu"
+    operator: "Exists"
+    effect: "NoSchedule"
+
+persistence:
+  enabled: true
+  size: 50Gi
+  storageClassName: gp3

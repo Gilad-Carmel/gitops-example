@@ -1,0 +1,33 @@
+# ==============================================================================
+# SCOPING RULE FOR WRAPPER CHARTS:
+# All values for the base chart 'generic-app' MUST be nested under the
+# 'generic-app' key. Top-level values in this file only apply to resources
+# defined directly within this subchart (e.g. cronJob.enabled).
+# ==============================================================================
+generic-app:
+  replicaCount: 3
+  image:
+    repository: registry.gitlab.com/product-a/email-worker
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 400m
+      memory: 512Mi
+  env:
+    - name: LOG_LEVEL
+      value: warn
+    - name: QUEUE_NAME
+      value: emails-prod
+  ingress:
+    enabled: false
+  service:
+    enabled: false
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 2
+
+cronJob:
+  enabled: false

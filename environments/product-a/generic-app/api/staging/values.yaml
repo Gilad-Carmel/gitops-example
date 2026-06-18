@@ -1,0 +1,26 @@
+# API Staging Values
+generic-app:
+  replicaCount: 2
+  image:
+    repository: registry.gitlab.com/product-a/api
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: LOG_LEVEL
+      value: info
+    - name: DB_HOST
+      value: db.staging.internal
+  ingress:
+    enabled: true
+    host: api.staging.internal
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80

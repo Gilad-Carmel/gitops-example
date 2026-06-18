@@ -1,0 +1,41 @@
+{{- if .Values.cronJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-cronjob
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  schedule: {{ .Values.cronJob.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJob.concurrencyPolicy | default "Forbid" }}
+  failedJobsHistoryLimit: {{ .Values.cronJob.failedJobsHistoryLimit | default 1 }}
+  successfulJobsHistoryLimit: {{ .Values.cronJob.successfulJobsHistoryLimit | default 3 }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: {{ .Release.Name }}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: worker
+              image: "{{ index .Values "generic-app" "image" "repository" }}:{{ index .Values "generic-app" "image" "tag" }}"
+              imagePullPolicy: {{ index .Values "generic-app" "image" "pullPolicy" | default "IfNotPresent" }}
+              {{- if .Values.cronJob.command }}
+              command:
+                {{- toYaml .Values.cronJob.command | nindent 16 }}
+              {{- end }}
+              {{- if .Values.cronJob.args }}
+              args:
+                {{- toYaml .Values.cronJob.args | nindent 16 }}
+              {{- end }}
+              {{- if (index .Values "generic-app" "resources") }}
+              resources:
+                {{- toYaml (index .Values "generic-app" "resources") | nindent 16 }}
+              {{- end }}
+              {{- if (index .Values "generic-app" "env") }}
+              env:
+                {{- toYaml (index .Values "generic-app" "env") | nindent 16 }}
+              {{- end }}
+{{- end }}

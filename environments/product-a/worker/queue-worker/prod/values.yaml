@@ -1,0 +1,32 @@
+# ==============================================================================
+# SCOPING RULE FOR WRAPPER CHARTS:
+# All values for the base chart 'generic-app' MUST be nested under the
+# 'generic-app' key. Top-level values in this file only apply to resources
+# defined directly within this subchart (e.g. cronJob.enabled).
+# ==============================================================================
+generic-app:
+  deployment:
+    enabled: false
+  service:
+    enabled: false
+  ingress:
+    enabled: false
+  image:
+    repository: registry.gitlab.com/product-a/queue-worker
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: LOG_LEVEL
+      value: warn
+
+cronJob:
+  enabled: true
+  schedule: "*/2 * * * *"
+  command: ["python", "manage.py", "process_queue"]
+  args: ["--limit", "250", "--verbose"]

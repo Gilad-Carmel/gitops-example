@@ -1,0 +1,24 @@
+# ==============================================================================
+# SCOPING RULE FOR WRAPPER CHARTS:
+# All values for the base chart 'generic-app' MUST be nested under the
+# 'generic-app' key. Top-level values in this file only apply to resources
+# defined directly within this subchart (e.g. cronJob.enabled).
+# ==============================================================================
+
+# Overrides for the dependency chart (generic-app)
+generic-app:
+  ingress:
+    enabled: false
+  service:
+    enabled: false
+  replicaCount: 1
+
+# Configuration for the specialised worker resources
+cronJob:
+  enabled: false
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  successfulJobsHistoryLimit: 3
+  command: []
+  args: []

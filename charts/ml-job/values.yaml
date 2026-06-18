@@ -1,0 +1,37 @@
+# ==============================================================================
+# SCOPING RULE FOR WRAPPER CHARTS:
+# All values for the base chart 'generic-app' MUST be nested under the
+# 'generic-app' key. Top-level values in this file only apply to resources
+# defined directly within this subchart (e.g. job.enabled, persistence).
+# ==============================================================================
+
+# Overrides for the dependency chart (generic-app)
+# Since this is a batch Job, we disable the deployment, service, and ingress.
+generic-app:
+  deployment:
+    enabled: false
+  service:
+    enabled: false
+  ingress:
+    enabled: false
+
+# Configuration for the specialised ML job
+job:
+  command: []
+  args: []
+  backoffLimit: 2
+
+nodeSelector:
+  gpu: "true"
+
+tolerations:
+  - key: "nvidia.com/gpu"
+    operator: "Exists"
+    effect: "NoSchedule"
+
+persistence:
+  enabled: true
+  size: 100Gi
+  storageClassName: standard
+  accessModes:
+    - ReadWriteOnce

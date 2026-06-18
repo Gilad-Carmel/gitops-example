@@ -1,0 +1,75 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: product-a-staging
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://gitlab.com/org/platform-gitops
+        revision: HEAD
+        directories:
+          - path: "environments/product-a/*/*/staging"
+  template:
+    metadata:
+      # Application name format: app-env (e.g. api-staging)
+      name: "{{path[3]}}-{{path.basename}}"
+      namespace: argocd
+    spec:
+      project: default
+      source:
+        repoURL: https://gitlab.com/org/platform-gitops
+        targetRevision: HEAD
+        path: "charts/{{path[2]}}"
+        helm:
+          valueFiles:
+            - "../../{{path}}/values.yaml"
+      destination:
+        # Staging runs on the same cluster as ArgoCD itself (in-cluster)
+        server: https://kubernetes.default.svc
+        namespace: "product-a-{{path.basename}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: product-a-prod
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://gitlab.com/org/platform-gitops
+        revision: HEAD
+        directories:
+          - path: "environments/product-a/*/*/prod"
+  template:
+    metadata:
+      # Application name format: app-env (e.g. api-prod)
+      name: "{{path[3]}}-{{path.basename}}"
+      namespace: argocd
+    spec:
+      project: default
+      source:
+        repoURL: https://gitlab.com/org/platform-gitops
+        targetRevision: HEAD
+        path: "charts/{{path[2]}}"
+        helm:
+          valueFiles:
+            - "../../{{path}}/values.yaml"
+      destination:
+        # Prod runs on the same cluster as ArgoCD itself (in-cluster)
+        server: https://kubernetes.default.svc
+        namespace: "product-a-{{path.basename}}"
+      syncPolicy:
+        automated:
+          prune: true
+          # Prod tier sync policy hardcodes selfHeal to false so that
+          # hotfixes manually applied via kubectl survive until next Git commit.
+          selfHeal: false
+        syncOptions:
+          - CreateNamespace=true

@@ -1,0 +1,29 @@
+# Frontend Prod Values
+generic-app:
+  replicaCount: 5
+  image:
+    repository: registry.gitlab.com/product-a/frontend
+    tag: "sha-REPLACE_ME" # CI overwrites this value
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: LOG_LEVEL
+      value: warn
+    - name: API_URL
+      value: https://api.product-a.com
+  ingress:
+    enabled: true
+    host: product-a.com
+  autoscaling:
+    enabled: true
+    minReplicas: 5
+    maxReplicas: 15
+    targetCPUUtilizationPercentage: 80
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 3

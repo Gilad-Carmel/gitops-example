@@ -2,18 +2,52 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ .Release.Name }}
+  labels:
+    app: {{ .Release.Name }}
 spec:
+  backoffLimit: {{ .Values.job.backoffLimit | default 2 }}
   template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
     spec:
-      containers:
-        - name: worker
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          {{- if .Values.env }}
-          env:
-            {{- range $key, $value := .Values.env }}
-            - name: {{ $key }}
-              value: {{ $value | quote }}
-            {{- end }}
-          {{- end }}
       restartPolicy: Never
-  backoffLimit: 2
+      {{- if .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+      {{- end }}
+      {{- if .Values.tolerations }}
+      tolerations:
+        {{- toYaml .Values.tolerations | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: job-container
+          image: "{{ index .Values "generic-app" "image" "repository" }}:{{ index .Values "generic-app" "image" "tag" }}"
+          imagePullPolicy: {{ index .Values "generic-app" "image" "pullPolicy" | default "IfNotPresent" }}
+          {{- if .Values.job.command }}
+          command:
+            {{- toYaml .Values.job.command | nindent 12 }}
+          {{- end }}
+          {{- if .Values.job.args }}
+          args:
+            {{- toYaml .Values.job.args | nindent 12 }}
+          {{- end }}
+          {{- if (index .Values "generic-app" "resources") }}
+          resources:
+            {{- toYaml (index .Values "generic-app" "resources") | nindent 12 }}
+          {{- end }}
+          {{- if (index .Values "generic-app" "env") }}
+          env:
+            {{- toYaml (index .Values "generic-app" "env") | nindent 12 }}
+          {{- end }}
+          {{- if .Values.persistence.enabled }}
+          volumeMounts:
+            - name: job-data
+              mountPath: /data
+          {{- end }}
+      {{- if .Values.persistence.enabled }}
+      volumes:
+        - name: job-data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-pvc
+      {{- end }}
