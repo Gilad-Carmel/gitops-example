@@ -17,13 +17,16 @@ spec:
       namespace: argocd
     spec:
       project: default
-      source:
-        repoURL: https://gitlab.com/org/platform-gitops
-        targetRevision: HEAD
-        path: "charts/{{path[2]}}"
-        helm:
-          valueFiles:
-            - "../../{{path}}/values.yaml"
+      sources:
+        - repoURL: https://gitlab.com/org/platform-gitops
+          targetRevision: HEAD
+          path: "charts/{{path[2]}}"
+          helm:
+            valueFiles:
+              - "$values/{{path}}/values.yaml"
+        - repoURL: https://gitlab.com/org/platform-gitops
+          targetRevision: HEAD
+          ref: values
       destination:
         # Staging runs on the same cluster as ArgoCD itself (in-cluster)
         server: https://kubernetes.default.svc
@@ -54,13 +57,16 @@ spec:
       namespace: argocd
     spec:
       project: default
-      source:
-        repoURL: https://gitlab.com/org/platform-gitops
-        targetRevision: HEAD
-        path: "charts/{{path[2]}}"
-        helm:
-          valueFiles:
-            - "../../{{path}}/values.yaml"
+      sources:
+        - repoURL: https://gitlab.com/org/platform-gitops
+          targetRevision: HEAD
+          path: "charts/{{path[2]}}"
+          helm:
+            valueFiles:
+              - "$values/{{path}}/values.yaml"
+        - repoURL: https://gitlab.com/org/platform-gitops
+          targetRevision: HEAD
+          ref: values
       destination:
         # Prod runs on the same cluster as ArgoCD itself (in-cluster)
         server: https://kubernetes.default.svc

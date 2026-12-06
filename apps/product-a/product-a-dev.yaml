@@ -17,13 +17,16 @@ spec:
       namespace: argocd
     spec:
       project: default
-      source:
-        repoURL: https://gitlab.com/org/platform-gitops
-        targetRevision: HEAD
-        path: "charts/{{path[2]}}"
-        helm:
-          valueFiles:
-            - "../../{{path}}/values.yaml"
+      sources:
+        - repoURL: https://gitlab.com/org/platform-gitops
+          targetRevision: HEAD
+          path: "charts/{{path[2]}}"
+          helm:
+            valueFiles:
+              - "$values/{{path}}/values.yaml"
+        - repoURL: https://gitlab.com/org/platform-gitops
+          targetRevision: HEAD
+          ref: values
       destination:
         # Dev runs on a separate cluster. Replace with the API URL of the registered dev cluster.
         server: https://dev-api.internal:6443

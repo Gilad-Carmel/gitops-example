@@ -66,6 +66,22 @@ else
     echo "No changes detected. File is already up-to-date."
   else
     git commit -m "chore(${TEAM}/${APP}): update image tag to ${SHA} in ${ENV}"
-    git push origin main
+    
+    # Push with pull-rebase retry loop to handle concurrent updates cleanly
+    MAX_RETRIES=5
+    for attempt in $(seq 1 $MAX_RETRIES); do
+      echo "Attempting to push changes (attempt $attempt/$MAX_RETRIES)..."
+      # Try pulling with rebase to ensure we have the latest commits
+      git pull --rebase origin main || true
+      if git push origin main; then
+        echo "Push succeeded!"
+        break
+      fi
+      if [ "$attempt" -eq "$MAX_RETRIES" ]; then
+        echo "Error: Git push failed after $MAX_RETRIES attempts." >&2
+        exit 1
+      fi
+      sleep $((attempt * 2))
+    done
   fi
 fi
